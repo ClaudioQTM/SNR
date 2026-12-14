@@ -5,6 +5,7 @@ using SparseArrays
 using Distributions
 using Plots
 using Random
+using Statistics
 
 
 
@@ -113,9 +114,10 @@ println("Steady state is obtained")
  
 a_out = α*I - 1im*sqrt(γ)*sum(σm_full)
 n_out = a_out' * a_out
+second_order_I = a_out' * a_out' * a_out * a_out
 third_order_I = a_out'*a_out'*a_out'*a_out*a_out*a_out
 
-out_power = tr(a_out'*a_out*sol_ss.u)
+out_power = tr(n_out * sol_ss.u)
 
 
 function curlJ(B,ρ) #jump operator
@@ -268,9 +270,11 @@ branch_record_zero_dead_time = BS_branch_selector_parallel(
 #println(size(branch_record))
 
 
+# Use the same distinct detector pairs for counts and splitter probabilities.
+cross_pair_sum(x, y, z) = x*y + x*z + y*z
+
 """
-Estimate a finite-bin third-order correlation from one registered
-detector record.
+Estimate apparent intensity, G^(2) and G^(3) from one registered record.
 
 The record convention is:
 
@@ -279,18 +283,11 @@ The record convention is:
     record[k] == 2  : detector 2 clicked
     record[k] == 3  : detector 3 clicked
 
-For each non-overlapping bin b, the function computes
-
-    n1_b * n2_b * n3_b,
-
-where ni_b is the number of clicks registered by detector i in that
-bin.
-
-The returned `G3_apparent` is corrected using the beam-splitter
-probabilities in `BS_prob` and assumes ideal intrinsic detector efficiency.
-It is not corrected for detector dead time. Therefore, when `record`
-contains dead-time-filtered events, it is the apparent measured G^(3), not
-an unbiased reconstruction of the ideal source G^(3).
+Use the same complete, non-overlapping bins for all three moments.
+For counts (n1, n2, n3) in a bin, count n1+n2+n3 singles,
+n1*n2+n1*n3+n2*n3 cross-detector pairs and n1*n2*n3 triples.
+The estimates account for beam splitting and retain detector dead-time
+losses. G^(2) and G^(3) are unnormalized finite-bin averages.
 """
 function three_photon_coincidence_counter(
     record::AbstractVector{<:Integer},
@@ -340,7 +337,7 @@ function three_photon_coincidence_counter(
     total_n2 = 0
     total_n3 = 0
 
-    # Sum of n1_b*n2_b*n3_b over all bins.
+    pair_weight = 0
     triple_weight = 0
 
     # Diagnostic only: number of bins containing at least one click
@@ -379,12 +376,20 @@ function three_photon_coincidence_counter(
         total_n2 += n2
         total_n3 += n3
 
+        pair_weight += cross_pair_sum(n1, n2, n3)
         triple_weight += n1 * n2 * n3
 
         if n1 > 0 && n2 > 0 && n3 > 0
             coincidence_bins += 1
         end
     end
+
+    # All three arms together collect the full flux since sum(BS_prob) = 1.
+    singles = (total_n1, total_n2, total_n3)
+    intensity_apparent = sum(singles) / T_eff
+
+    # Pool the three detector pairs. For equal splitting the factor is 1/3.
+    G2_apparent = pair_weight / (T_eff * Δbin * cross_pair_sum(BS_prob_values...))
 
     # Registered triple-coincidence density.
     #
@@ -417,13 +422,16 @@ function three_photon_coincidence_counter(
         NaN
 
     return (
+        intensity_apparent = intensity_apparent,
+        G2_apparent = G2_apparent,
+        pair_weight = pair_weight,
         G3_apparent = G3_apparent,
         registered_G3_density = registered_G3_density,
         g3_registered = g3_registered,
         triple_weight = triple_weight,
         coincidence_bins = coincidence_bins,
         coincidence_bin_fraction = coincidence_bins / n_bins,
-        singles = (total_n1, total_n2, total_n3),
+        singles = singles,
         registered_rates = (
             registered_rate_1,
             registered_rate_2,
@@ -441,7 +449,7 @@ end
 
 
 """
-Estimate finite-bin G^(3) separately for every trajectory.
+Estimate intensity, G^(2) and G^(3) separately for every trajectory.
 
 `std_G3_apparent` is the run-to-run uncertainty for one trajectory
 having the simulated acquisition time. It is the relevant quantity
@@ -465,6 +473,8 @@ function estimate_G3_ensemble(
         for record in records
     ]
 
+    intensity_values = [result.intensity_apparent for result in results]
+    G2_values = [result.G2_apparent for result in results]
     G3_values = [
         result.G3_apparent
         for result in results
@@ -478,15 +488,17 @@ function estimate_G3_ensemble(
 
     n = length(G3_values)
 
+    σ_intensity = n > 1 ? std(intensity_values) : NaN
+    σ_G2 = n > 1 ? std(G2_values) : NaN
     σ_G3 =
         n > 1 ? std(G3_values) : NaN
 
     sem_G3 =
         n > 1 ? σ_G3 / sqrt(n) : NaN
 
-    # Pool all raw triple counts. This is equivalent to treating all
-    # trajectories as one combined acquisition, provided their bin
-    # widths are identical.
+    # Pool raw counts over complete bins, weighting records by effective time.
+    total_singles = sum(sum(result.singles) for result in results)
+    total_pair_weight = sum(result.pair_weight for result in results)
     total_triple_weight =
         sum(result.triple_weight for result in results)
 
@@ -494,6 +506,10 @@ function estimate_G3_ensemble(
         sum(result.effective_time for result in results)
 
     Δbin = results[1].bin_width
+
+    pooled_intensity_apparent = total_singles / total_effective_time
+    pooled_G2_apparent =
+        total_pair_weight / (total_effective_time * Δbin * cross_pair_sum(BS_prob...))
 
     splitter_probability_factor = prod(Float64.(BS_prob))
 
@@ -506,6 +522,16 @@ function estimate_G3_ensemble(
         )
 
     return (
+        pooled_intensity_apparent = pooled_intensity_apparent,
+        mean_intensity_apparent = mean(intensity_values),
+        std_intensity_apparent = σ_intensity,
+        sem_intensity_apparent = σ_intensity / sqrt(n),
+        per_trajectory_intensity = intensity_values,
+        pooled_G2_apparent = pooled_G2_apparent,
+        mean_G2_apparent = mean(G2_values),
+        std_G2_apparent = σ_G2,
+        sem_G2_apparent = σ_G2 / sqrt(n),
+        per_trajectory_G2 = G2_values,
         pooled_G3_apparent = pooled_G3_apparent,
         mean_G3_apparent = mean(G3_values),
         std_G3_apparent = σ_G3,
@@ -532,58 +558,30 @@ G3_stats_zero_dead_time = estimate_G3_ensemble(
     t_bin,
 )
 
+# Equal-time references can differ from finite-bin correlations even at τdd = 0.
+true_G20 = real(tr(second_order_I * sol_ss.u))
 true_G30 = tr(third_order_I*sol_ss.u)
-println("True value of G^(3):$true_G30")
+println("Steady-state intensity ⟨a†(x)a(x)⟩ = ", real(out_power))
+println("Equal-time G^(2) = ", true_G20)
+println("Equal-time G^(3) = ", real(true_G30))
 
-println(
-    "Pooled apparent G^(3) = ",
-    G3_stats.pooled_G3_apparent,
-)
+function print_apparent_moments(stats)
+    println("Pooled apparent intensity ⟨a†(x)a(x)⟩ = ", stats.pooled_intensity_apparent)
+    println("  Trajectory mean = ", stats.mean_intensity_apparent,
+            ", SD = ", stats.std_intensity_apparent, ", SEM = ", stats.sem_intensity_apparent)
+    println("Pooled apparent G^(2) = ", stats.pooled_G2_apparent)
+    println("  Trajectory mean = ", stats.mean_G2_apparent,
+            ", SD = ", stats.std_G2_apparent, ", SEM = ", stats.sem_G2_apparent)
+    println("Pooled apparent G^(3) = ", stats.pooled_G3_apparent)
+    println("  Trajectory mean = ", stats.mean_G3_apparent,
+            ", SD = ", stats.std_G3_apparent, ", SEM = ", stats.sem_G3_apparent)
+    println("Mean registered g^(3) = ", stats.mean_g3_registered)
+end
 
-println(
-    "Mean trajectory G^(3) = ",
-    G3_stats.mean_G3_apparent,
-)
-
-println(
-    "Run-to-run standard deviation = ",
-    G3_stats.std_G3_apparent,
-)
-
-println(
-    "Monte Carlo standard error of the mean = ",
-    G3_stats.sem_G3_apparent,
-)
-
-println(
-    "Mean registered g^(3) = ",
-    G3_stats.mean_g3_registered,
-)
-
-println(
-    "Pooled apparent G^(3) with detector dead time = 0.0 = ",
-    G3_stats_zero_dead_time.pooled_G3_apparent,
-)
-
-println(
-    "Mean trajectory G^(3) with detector dead time = 0.0 = ",
-    G3_stats_zero_dead_time.mean_G3_apparent,
-)
-
-println(
-    "Run-to-run standard deviation with detector dead time = 0.0 = ",
-    G3_stats_zero_dead_time.std_G3_apparent,
-)
-
-println(
-    "Monte Carlo standard error of the mean with detector dead time = 0.0 = ",
-    G3_stats_zero_dead_time.sem_G3_apparent,
-)
-
-println(
-    "Mean registered g^(3) with detector dead time = 0.0 = ",
-    G3_stats_zero_dead_time.mean_g3_registered,
-)
+println("\nConfigured detector dead time = ", τdd)
+print_apparent_moments(G3_stats)
+println("\nZero-dead-time reference")
+print_apparent_moments(G3_stats_zero_dead_time)
 
 #=
 final_states = trajectories_parallel(ρt0, n_traj)
