@@ -11,18 +11,18 @@ using Statistics
 
 println(Threads.nthreads()) # check the number of threads
 
-const tot_t = 50.0               # total time, data type should be float.
-const steps = Int(5e4)
+const tot_t = 75.0               # total time, data type should be float.
+const steps = Int(15_000)
 const Δt = tot_t / steps
-const n_traj = 1000              # the number of quantum trajectories
-const β = 0.05
+const n_traj = 2_000              # the number of quantum trajectories
+const β = 0.08
 const Γtot = 1.0
 const γ = β*Γtot
 const Γ = (1-β)*Γtot                      # make sure that sqrt(β) << 1
 const k_0 = 0.0             # detuning of the input photons
 
 const α = sqrt(0.08)  # Actually it is α/√(L) in the paper
-const N = 2
+const N = 4
 const P_in  = abs(α)^2
 const P_sat = Γtot/β
 const a = k_0 + 1im*Γ*(1-2*β)/(2*β)
@@ -37,7 +37,7 @@ BS = DiscreteNonParametric(detector_label, BS_prob) # random variables to determ
 detector_state = [0,0,0] # 0 represents Ready state and 1 represents Dead state
 #τdd = 2 / Γtot # this value is taken from wiseman's 2nd paper
 τdd = 0.0
-t_bin = 3 / Γtot # the length of time bin for defining the three-photon coincidence event. The value is taken from Section D from our long paper.
+t_bin = 2 / Γtot # the length of time bin for defining the three-photon coincidence event. The value is taken from Section D from our long paper.
 
 # operators
 const σx = [0 1; 1 0]
