@@ -12,14 +12,14 @@ using JLD2
 println(Threads.nthreads()) # check the number of threads
 
 const tot_t = 5.0               # total time, data type should be float.
-const β = 0.05f0
+const β = 0.06f0
 const Γtot = 1.0f0
 const γ = β*Γtot
 const Γ = (1-β)*Γtot                      # make sure that sqrt(β) << 1
 const k_0 = 0.0f0
 
-const α = sqrt(0.8f0)  # Actually it is α/√(L) in the paper
-const N = 2
+const α = sqrt(0.02f0)  # Actually it is α/√(L) in the paper
+const N = 10
 const P_in  = abs(α)^2
 const P_sat = Γtot/β
 const resol = 101               # ODE solver saves the values at 101 time points including the initial time
@@ -139,7 +139,7 @@ EOM_v!(dρ,ρ,p,t) = mul!(dρ,L,ρ)
 
 # Steady State Problem (pass L inside a tuple to skip DiffEqBase's isequal on GPU sparse)
 prob_ss = SteadyStateProblem{true}(EOM_v!,ρ0_v)   # Do not pass L to p inside a tuple to avoid DiffEqBase's isequal on GPU sparse
-sol_ss = solve(prob_ss, DynamicSS(Tsit5()),abstol=1e-8,reltol=1e-6)
+sol_ss = solve(prob_ss, DynamicSS(Tsit5()),abstol=1e-9,reltol=1e-7)
 
 println("Steady state is obtained")
 
@@ -307,8 +307,11 @@ gaussian_g3c = real(1/out_power^3  * gaussian_G3c)
 g3c_diff = g3c-gaussian_g3c
 #file_path = joinpath("/Users/ywan8652/Documents/Fiber&Atoms/Julia/identity violation/g3cGausPin"*string(replace(string(round(P_in, digits=2)), "." => ""))*"/", "$N"*"g3c.jld2")
 #jldsave(file_path;g3c)
-
-file_path = joinpath("D:/iCloudDrive/Documents/Fiber&Atoms/Julia/identity violation/g3cDiffPin"*string(replace(string(round(P_in,digits=2)),"."=>""))*"/","$N"*"g3cDiff.jld2")
+file_path = joinpath(
+           "C:/Users/28547/OneDrive/桌面/g3cDiffbeta006Pin002",
+               "$(N)g3cDiff.jld2"
+       )
+#file_path = joinpath("D:/iCloudDrive/Documents/Fiber&Atoms/Julia/identity violation/g3cDiffPin"*string(replace(string(round(P_in,digits=2)),"."=>""))*"/","$N"*"g3cDiff.jld2")
 jldsave(file_path;g3c_diff)
 # Plot G3 using heatmap
 #heatmap(gaussian_g3c,right_margin=10mm)
