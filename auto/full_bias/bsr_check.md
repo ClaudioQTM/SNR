@@ -1,6 +1,6 @@
 # B.S.R. with the fixed-bin signal in SM.tex
 
-Checked on 15 December 2026 with Julia 1.12.7. The [active runner](run_simulation.jl) used four atoms, 5,000 trajectories, 75,000 steps over time 75, $\Gamma_{\rm tot}=1$, $\beta=0.08$, $P_{\rm in}=0.8$, dead time 0.15, bin width 2, equal splitting and seed 1234.
+Checked on 15 December 2026 with Julia 1.12.7. This reference run used four atoms, 5,000 trajectories, 75,000 steps over time 75, $\Gamma_{\rm tot}=1$, $\beta=0.08$, $P_{\rm in}=0.8$, dead time 0.15, bin width 2, equal splitting and seed 1234. The [runner](run_simulation.jl) prints the connected B.S.R. for its current parameters. Its `result.signal` is the quantity denoted by $\Delta S$ below.
 
 **The connected B.S.R. is $0.1933\pm0.1473$ at width 2.** The approximate 95% interval for the signed ratio is $[-0.0955,0.4821]$. The data are consistent with zero connected bias. The interval also allows a positive bias as large as 48% of the theoretical signal.
 
@@ -15,7 +15,7 @@ $$
 
 The disconnected terms in the two theoretical functions cancel. Take the absolute value after integration. At four atoms and width 2, $S=0.02769542819$ and $\widetilde S=0.02653655524$. An independent Gauss–Legendre calculation gave $\Delta S=0.00115887315$, within $1.8\times10^{-7}$ relative to the 801-point grid.
 
-For each trajectory define $D_r=C_{0,r}-C_{\tau,r}$ with either the [connected estimator](g3c_SNR_full_bias_optimized.jl#L228) $C=\widehat G^{(3)}-3\widehat G^{(2)}\widehat I+2\widehat I^3$ or the [manuscript's triple-only estimator](<../../../physics bg/Claudio_s_Short_Paper/SM.tex#L2462>) $C=\widehat G^{(3)}$. Products use the same trajectory and detector record. The ratio and standard error are $\bar D/|\Delta S|$ and $s_D/(\sqrt R|\Delta S|)$ for $R$ trajectories. This treats the theoretical denominator as fixed.
+For each trajectory define $D_r=C_{0,r}-C_{\tau,r}$ with the [manuscript's connected estimator](<../../../physics bg/Claudio_s_Short_Paper/SM.tex#L2478>) $C=\widehat G^{(3)}-3\widehat G^{(2)}\widehat I+2\widehat I^3$. The triple-only comparison uses $C=\widehat G^{(3)}$. Products use the same trajectory and detector record. The ratio and standard error are $\bar D/|\Delta S|$ and $s_D/(\sqrt R|\Delta S|)$ for $R$ trajectories. This treats the theoretical denominator as fixed.
 
 | Atoms | $R$ | Width | $\Delta S$ | Connected B.S.R. ± SE | Triple-only B.S.R. ± SE |
 |---:|---:|---:|---:|---:|---:|
@@ -28,7 +28,7 @@ For each trajectory define $D_r=C_{0,r}-C_{\tau,r}$ with either the [connected e
 
 The two widths share the same emission and routing records. The 2,500-trajectory four-atom run reuses the first 2,500 emission histories with the splitter seed offset changed to 2,500, as in the simulator. The two ensemble sizes are correlated. Widths 2 and 3 retain 37 and 25 complete bins respectively.
 
-At the active settings, the contributions of the three terms to the signed numerator are
+At the reference settings, the contributions of the three terms to the signed numerator are
 
 $$
 0.00140472973 - 0.00408829438 + 0.00290761554 \simeq 0.00022405090
@@ -38,7 +38,7 @@ up to rounding. The paired standard error is $0.00017074951$. The cancellation e
 
 ## Consistency of the manuscript table
 
-The [B.S.R. table](<../../../physics bg/Claudio_s_Short_Paper/SM.tex#L2546>) specifies the triple-only numerator. It uses $R=2{,}500$ for two and four atoms, $5{,}000$ for six and $10{,}000$ for seven. For $B=\lfloor75/w\rfloor$ complete bins, equal splitting and integer triple losses $k_r$ in each trajectory, the printed ratio $b$ must imply an integer total up to rounding.
+The following check tests the hypothesis that the [B.S.R. table](<../../../physics bg/Claudio_s_Short_Paper/SM.tex#L2546>) used a triple-only numerator. It uses $R=2{,}500$ for two and four atoms, $5{,}000$ for six and $10{,}000$ for seven. Under this hypothesis, for $B=\lfloor75/w\rfloor$ complete bins, equal splitting and integer triple losses $k_r$ in each trajectory, the printed ratio $b$ must imply an integer total up to rounding.
 
 $$
 K=\sum_r k_r = b\,|\Delta S|\,R B w^3/27 .
@@ -63,19 +63,14 @@ For a consistency check on the reconstruction, the printed error $e$ gives $Q=\s
 
 The six- and seven-atom checks use fresh theoretical integrals and the printed table. No new six- or seven-atom Monte Carlo samples were used. A connected bias cannot be inferred from lost triples alone. It requires the paired singles, pair counts and triple counts for each trajectory.
 
-## Reproduce the active result
+## Reproduce the reference result
 
-In a fresh Julia session started in this folder, the following evaluates the theory for the same physical parameters as the runner and uses its paired numerator. The QRT solver uses the full complex maps. The optimized trajectory code uses their reduced representation.
+In a fresh Julia session started in this folder, the following reproduces the reference run independently of any changes to the runner's settings.
 
 ```julia
-using LinearAlgebra, Printf, SparseArrays
-BLAS.set_num_threads(1)
-include("run_simulation.jl")
-const Sim = FullBias.Sim
-include("../bsr_signal.jl")
-model = Sim.build_model(cfg)
-signal = fixed_bin_signal(model, qrt_operators(model), cfg.bin_width)
-for numerator in (result.bias.G3c, result.bias.G3)
-    @show numerator.mean / abs(signal.delta801) numerator.sem / abs(signal.delta801)
-end
+include("g3c_SNR_full_bias_optimized.jl")
+cfg = FullBias.configuration(steps=75_000, trajectories=5_000,
+                             alpha=sqrt(0.8), detector_dead_time=0.15)
+result = FullBias.main(cfg; report_bsr=true);
+@show result.signal result.bsr
 ```

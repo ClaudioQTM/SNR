@@ -7,10 +7,10 @@ cfg = configuration(
     trajectories = 5_000,
     beta = 0.08,
     gamma_total = 1.0,
-    alpha = sqrt(0.8),
+    alpha = sqrt(0.1),
     atom_count = 4,
-    detector_dead_time = 0.15,
+    detector_dead_time = 0.25,
     bin_width = 2.0,
 )
 
-result = FullBias.main(cfg);
+result = FullBias.main(cfg; report_bsr=true);

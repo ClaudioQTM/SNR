@@ -1,6 +1,18 @@
-# Dead-time bias of the connected third-order moment
+# Dead-time bias and connected B.S.R.
 
-From `SNR/auto/full_bias`, run the original parameter set with Julia 1.12.7.
+From `SNR/auto/full_bias`, run the parameters in [run_simulation.jl](run_simulation.jl).
+
+```sh
+julia --threads 8 run_simulation.jl
+```
+
+The final lines give the signed [fixed-bin signal](../bsr_signal.jl#L60) and the connected B.S.R. ± paired standard error. The runner recomputes the signal from the configured steady state and bin width. It divides both `result.bias.G3c.mean` and `result.bias.G3c.sem` by the magnitude of that signal. If the signal vanishes, the ratio is undefined.
+
+In Julia, `include("run_simulation.jl")` leaves `result.signal`, `result.bsr.mean` and `result.bsr.sem` available for inspection. For a custom configuration, call `FullBias.main(cfg; report_bsr=true)`.
+
+## Bias only
+
+To run the original parameter set without the signal calculation, use
 
 ```powershell
 julia --threads 8 g3c_SNR_full_bias_optimized.jl
@@ -10,7 +22,7 @@ The simulation uses only Julia standard libraries and the existing [sparse model
 
 The shared solver fixes the drive phase so that α is real and nonnegative. Use `alpha=sqrt(P_in)` in the simulation units. Model preparation rejects negative or nonfinite amplitudes.
 
-For the four-atom run with 2,500 trajectories and nonzero dead time, run `julia --threads 8 run_simulation.jl` from this folder. To set your own parameters, use the module from Julia.
+To inspect individual trajectories and counts, use the module from Julia.
 
 ```julia
 include("g3c_SNR_full_bias_optimized.jl")
@@ -74,7 +86,7 @@ julia --threads 8 runtests.jl --archive
 
 ### Local reference comparison
 
-With the parameters in `run_simulation.jl` (four atoms, 2,500 trajectories, α = √0.8, seed 1234, width 2, dead time 0.15), the connected estimates averaged 0.000492780 at zero dead time and 0.000482517 with dead time. The signed bias was 0.000010263 with paired SEM 0.000209638. This run cannot resolve a nonzero connected bias. The same records gave a raw triple-only bias of 0.00116757 with SEM 0.00026715.
+In a reference run (four atoms, 2,500 trajectories, 15,000 steps over time 75, α = √0.8, seed 1234, width 2, dead time 0.15), the connected estimates averaged 0.000492780 at zero dead time and 0.000482517 with dead time. The signed bias was 0.000010263 with paired SEM 0.000209638. This run cannot resolve a nonzero connected bias. The same records gave a raw triple-only bias of 0.00116757 with SEM 0.00026715.
 
 On Julia 1.12.7 the eight four-atom trajectories at the original duration and sixteen stronger-drive two-atom trajectories gave identical emission histories, detector records and count statistics in both implementations. The latter used α = √2.5, splitting probabilities (0.2, 0.3, 0.5), width 3 and dead time 0.15. The steady-state references were checked to relative tolerance 2 × 10⁻⁶ and the final density matrices to absolute Frobenius tolerance 10⁻⁷.
 

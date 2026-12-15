@@ -147,6 +147,26 @@ end
     @test_throws ArgumentError simulate_trajectory(vacuum,0)
 end
 
+@testset "Connected B.S.R. uses the configured fixed-bin signal and paired error" begin
+    bias = (G3c=(mean=-0.25, sem=0.125), G3=(mean=1.0, sem=0.25))
+    @test FullBias.connected_bsr(bias, -0.5) == (mean=-0.5, sem=0.25)
+    @test all(isnan, FullBias.connected_bsr(bias, 0.0))
+
+    for (atoms, power, width, expected) in ((4, 0.1, 2.0, -3.512483445e-7),
+                                            (2, 0.8, 3.0, 0.001658828111))
+        cfg = configuration(atom_count=atoms, alpha=sqrt(power), bin_width=width,
+                            total_time=12., steps=2400, trajectories=32, detector_dead_time=0.25)
+        result = redirect_stdout(devnull) do
+            FullBias.main(cfg; report_bsr=true)
+        end
+        @test result.signal ≈ expected rtol=1e-7
+        @test result.bsr.mean ≈ result.bias.G3c.mean / abs(result.signal)
+        @test result.bsr.sem ≈ result.bias.G3c.sem / abs(result.signal)
+    end
+    @test isfinite(prepare(configuration(atom_count=1); compute_signal=true).signal)
+    @test iszero(prepare(configuration(alpha=0.0); compute_signal=true).signal)
+end
+
 if "--legacy" in ARGS
     include("test_legacy.jl")
 end

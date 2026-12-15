@@ -1,11 +1,12 @@
 module FullBias
 
-using LinearAlgebra, Random, SparseArrays, Statistics
+using LinearAlgebra, Printf, Random, SparseArrays, Statistics
 
 # Reuse the cascaded master equation and steady-state solver without running
 # the G3-only script's main program or modifying its saved-run dependencies.
 include(joinpath(@__DIR__, "..", "g3c_SNR_auto.jl"))
 const Sim = G3CSNROptimized
+include(joinpath(@__DIR__, "..", "bsr_signal.jl"))
 
 export configuration, prepare, simulate_trajectory, run_ensemble, connected_G3,
        three_photon_coincidence_counter, estimate_G3_ensemble
@@ -48,8 +49,23 @@ function reduced_maps(model)
     return (; x0, jump, no_jump, diagonal, flux, expand=E)
 end
 
-"""Build the reusable propagation maps and exact equal-time reference moments."""
-function prepare(cfg=configuration())
+"""Signed fixed-bin non-Gaussian signal S from the same steady state as the trajectories."""
+function theoretical_signal(model)
+    cfg = model.config
+    (iszero(cfg.alpha) || iszero(cfg.beta)) && return 0.0
+    operators = if cfg.atom_count == 1
+        # The shared QRT builder sums over atom pairs, which is empty for one atom.
+        L = (model.no_jump_map - I) / Sim.time_step(cfg) + model.jump_map
+        a = cfg.alpha * I - im * sqrt(cfg.beta * cfg.gamma_total) * ComplexF64[0 0; 1 0]
+        (L, model.jump_map, a)
+    else
+        qrt_operators(model)
+    end
+    return fixed_bin_signal(model, operators, cfg.bin_width).delta801
+end
+
+"""Build the propagation maps, equal-time moments and optional fixed-bin signal."""
+function prepare(cfg=configuration(); compute_signal=false)
     # The shared Hamiltonian uses |alpha| and a_out uses alpha. Use the
     # same real, nonnegative drive phase in both parts of the calculation.
     isfinite(cfg.alpha) && cfg.alpha >= 0 ||
@@ -62,7 +78,8 @@ function prepare(cfg=configuration())
         G2=real(Sim.vector_trace(after_two, model.dimension)),
         G3=real(tr(model.third_order_intensity * model.rho_ss)),
     )
-    return (; config=cfg, rho_ss=model.rho_ss, reference, reduced_maps(model)...)
+    signal = compute_signal ? theoretical_signal(model) : nothing
+    return (; config=cfg, rho_ss=model.rho_ss, reference, signal, reduced_maps(model)...)
 end
 
 # Store event indices only. Dead time never changes the field evolution.
@@ -266,8 +283,14 @@ function print_moments(stats)
     println("  Mean registered g^(3) = ", stats.mean_g3_registered)
 end
 
-function main(cfg=configuration())
-    model = prepare(cfg)
+function connected_bsr(bias, signal)
+    scale = abs(signal)
+    iszero(scale) && return (mean=NaN, sem=NaN)
+    return (mean=bias.G3c.mean / scale, sem=bias.G3c.sem / scale)
+end
+
+function main(cfg=configuration(); report_bsr=false)
+    model = prepare(cfg; compute_signal=report_bsr)
     println("Threads = ", Threads.nthreads(), "   trajectories = ", cfg.trajectories)
     println("Steady-state equal-time references = ", model.reference)
     elapsed = @elapsed result = run_ensemble(model)
@@ -282,7 +305,17 @@ function main(cfg=configuration())
     println("Individual moment biases   I = ", result.bias.intensity,
             "   G2 = ", result.bias.G2, "   G3 = ", result.bias.G3)
     println("Ensemble time (s) = ", elapsed)
-    return result
+    report_bsr || return result
+
+    signal = model.signal
+    bsr = connected_bsr(result.bias, signal)
+    @printf("Fixed-bin signal S = %.10g\n", signal)
+    if iszero(signal)
+        println("Connected B.S.R. is undefined because S = 0.")
+    else
+        @printf("Connected B.S.R. = %.7g ± %.7g (paired S.E.)\n", bsr.mean, bsr.sem)
+    end
+    return (; result..., signal, bsr)
 end
 
 end # module FullBias
