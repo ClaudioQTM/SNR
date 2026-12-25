@@ -1,0 +1,4 @@
+# Duration in units of 1/Gamma_tot. The timestep is fixed at 0.005.
+duration = 250
+# Completed settings are reused when extending the grid.
+atoms = [2, 4, 6]

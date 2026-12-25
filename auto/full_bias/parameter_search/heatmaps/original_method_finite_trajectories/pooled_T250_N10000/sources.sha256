@@ -1,0 +1,13 @@
+Julia 1.12.7, Distributions 0.25.130, T=250, steps=50000
+895b129cd5d8f2dbedc07700e3ba748a84446d2f04a1f3c125679b44a5c60fd8  run.jl
+515388251d239a0e6e85fd6695089737e5e5211c475396a637a7d5692e8b7754  ../pooled.jl
+eaf61bd5446f6dc72ceb124d323803a89f4bc0ba43f1b498d37f6f0a431a9ae7  signals.jl
+6ac8b3953f93df7f2068deafdc60afae8dc7db838f0e5bfcd9461ef85a1804d4  ../original method/trajectories.jl
+d8e703798bc1f053c60f7e258cd5f507b283bf9503ca859ed342c5246939cf31  ../original method/criteria.toml
+009f14195bed044e3fc84f2a6468f7845678d7530861b989e332619d18b15a46  ../simplified method/signals.jl
+375a562902b9771cf2a3520011fe0dbd6e717c41f22524fc4c5bad0b61a5e99e  ../scripts/signals.jl
+9fbcdd21b908e67ab0c78f38a87df35c797fa16849aace7401b59f2876da3606  ../../g3c_SNR_full_bias_optimized.jl
+26949d383ba3012f0e4827da8f18926eee225a9ee12d9cab0c48713f8d4330d4  ../../../g3c_SNR_auto.jl
+f2f97c640374d24ed524b362ebbb44d17c352e0b42e4c0628e069def727733a2  ../../../fixed_bin.jl
+f7bccf345d8ecd62774fbac40aea9075a83ddab27244141e3855304be35b9a84  ../../../bsr_signal.jl
+cf86eb373aabaf8429a638435e4bbee3487ca164caa61c47352abe0bf11ac8c3  signals.csv

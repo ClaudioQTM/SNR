@@ -1,0 +1,7 @@
+single0,pair0,triple0,single_dead,pair_dead,triple_dead,multiplicity
+25,1,0,25,1,0,1
+27,0,0,27,0,0,1
+33,3,0,33,3,0,1
+35,1,0,35,1,0,1
+35,5,0,35,5,0,1
+45,5,1,44,5,1,1
