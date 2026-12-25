@@ -1,0 +1,4 @@
+# Duration in units of 1/Gamma_tot. The timestep is fixed at 0.005.
+duration = 250
+# Select trajectories only. The stationary reference table also contains M=6.
+atoms = [2, 4]
