@@ -1,0 +1,5 @@
+# Local Finder metadata
+.DS_Store
+
+# Dated stop markers from the original T=75 worker
+/auto/full_bias/parameter_search/heatmaps/original method/PAUSE.*

@@ -1,0 +1,14 @@
+[project]
+name = "bsr-parameter-search"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.10",
+    "numpy>=2",
+    "pandas>=2.2",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+]
