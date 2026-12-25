@@ -1,0 +1,23 @@
+Production projection order = 64. Comparison order = 224.
+M=6 p=0.245 beta=0.0999 dt=0.005 ordinary n=4 max_survival_abs=2.86723e-11 max_rate_rel=3.63514e-09
+M=6 p=0.245 beta=0.0999 dt=0.005 ordinary n=6 max_survival_abs=5.05809e-09 max_rate_rel=3.35108e-07
+M=6 p=0.245 beta=0.0999 dt=0.005 cluster n=4 max_survival_abs=9.26592e-13 max_rate_rel=1.15076e-09
+M=6 p=0.245 beta=0.0999 dt=0.005 cluster n=9 max_survival_abs=1.85002e-05 max_rate_rel=3.0853e-05
+M=6 p=0.245 beta=0.0999 dt=0.005 full=4/4 tested=25000 changed_histories=0 changed_measurements=0
+M=6 p=0.245 beta=0.0999 dt=0.0025 ordinary n=4 max_survival_abs=7.95655e-11 max_rate_rel=5.43115e-09
+M=6 p=0.245 beta=0.0999 dt=0.0025 ordinary n=6 max_survival_abs=9.45991e-09 max_rate_rel=3.2949e-07
+M=6 p=0.245 beta=0.0999 dt=0.0025 cluster n=4 max_survival_abs=1.49836e-12 max_rate_rel=2.07943e-09
+M=6 p=0.245 beta=0.0999 dt=0.0025 cluster n=9 max_survival_abs=2.15599e-05 max_rate_rel=0.000203322
+M=6 p=0.245 beta=0.0999 dt=0.0025 full=4/4 tested=25000 changed_histories=0 changed_measurements=0
+M=7 p=0.245 beta=0.0999 dt=0.005 ordinary n=4 max_survival_abs=1.55918e-09 max_rate_rel=1.23476e-07
+M=7 p=0.245 beta=0.0999 dt=0.005 ordinary n=6 max_survival_abs=2.00571e-07 max_rate_rel=7.95306e-06
+M=7 p=0.245 beta=0.0999 dt=0.005 cluster n=4 max_survival_abs=1.00968e-10 max_rate_rel=2.52443e-08
+M=7 p=0.245 beta=0.0999 dt=0.005 cluster n=9 max_survival_abs=0.000100587 max_rate_rel=0.00103164
+M=7 p=0.245 beta=0.0999 dt=0.005 full=4/4 tested=25000 changed_histories=0 changed_measurements=0
+M=7 p=0.245 beta=0.0999 dt=0.0025 ordinary n=4 max_survival_abs=7.48931e-10 max_rate_rel=9.12425e-08
+M=7 p=0.245 beta=0.0999 dt=0.0025 ordinary n=6 max_survival_abs=9.82676e-09 max_rate_rel=1.57873e-06
+M=7 p=0.245 beta=0.0999 dt=0.0025 cluster n=4 max_survival_abs=1.30771e-10 max_rate_rel=2.71986e-08
+M=7 p=0.245 beta=0.0999 dt=0.0025 cluster n=9 max_survival_abs=3.98214e-05 max_rate_rel=0.000956688
+M=7 p=0.245 beta=0.0999 dt=0.0025 full=4/4 tested=25000 changed_histories=5 changed_measurements=0
+Test Summary:                           | Pass  Total     Time
+Projection and base-32 jump propagation |   40     40  1m56.3s

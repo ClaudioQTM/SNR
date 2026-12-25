@@ -1,0 +1,22 @@
+M=6 p=0.3 beta=0.099 dt=0.005 ordinary n=4 max_survival_abs=1.43907e-12 max_rate_rel=1.05854e-10
+M=6 p=0.3 beta=0.099 dt=0.005 ordinary n=6 max_survival_abs=9.39601e-11 max_rate_rel=6.15361e-09
+M=6 p=0.3 beta=0.099 dt=0.005 cluster n=4 max_survival_abs=6.06182e-14 max_rate_rel=3.04112e-12
+M=6 p=0.3 beta=0.099 dt=0.005 cluster n=9 max_survival_abs=5.15572e-07 max_rate_rel=4.13219e-06
+M=6 p=0.3 beta=0.099 dt=0.005 full=4/4 tested=25000 changed_histories=0 changed_measurements=0
+M=6 p=0.3 beta=0.099 dt=0.0025 ordinary n=4 max_survival_abs=1.85613e-11 max_rate_rel=7.10995e-10
+M=6 p=0.3 beta=0.099 dt=0.0025 ordinary n=6 max_survival_abs=5.19321e-10 max_rate_rel=2.38561e-08
+M=6 p=0.3 beta=0.099 dt=0.0025 cluster n=4 max_survival_abs=1.9984e-14 max_rate_rel=1.255e-12
+M=6 p=0.3 beta=0.099 dt=0.0025 cluster n=9 max_survival_abs=4.39366e-06 max_rate_rel=7.85745e-06
+M=6 p=0.3 beta=0.099 dt=0.0025 full=4/4 tested=25000 changed_histories=0 changed_measurements=0
+M=7 p=0.3 beta=0.099 dt=0.005 ordinary n=4 max_survival_abs=2.8781e-11 max_rate_rel=7.18453e-09
+M=7 p=0.3 beta=0.099 dt=0.005 ordinary n=6 max_survival_abs=1.40972e-08 max_rate_rel=1.56612e-07
+M=7 p=0.3 beta=0.099 dt=0.005 cluster n=4 max_survival_abs=6.36158e-14 max_rate_rel=6.04405e-12
+M=7 p=0.3 beta=0.099 dt=0.005 cluster n=9 max_survival_abs=7.70697e-07 max_rate_rel=8.55606e-06
+M=7 p=0.3 beta=0.099 dt=0.005 full=4/4 tested=25000 changed_histories=0 changed_measurements=0
+M=7 p=0.3 beta=0.099 dt=0.0025 ordinary n=4 max_survival_abs=5.32162e-10 max_rate_rel=1.81095e-08
+M=7 p=0.3 beta=0.099 dt=0.0025 ordinary n=6 max_survival_abs=4.35949e-08 max_rate_rel=8.08255e-07
+M=7 p=0.3 beta=0.099 dt=0.0025 cluster n=4 max_survival_abs=1.00475e-13 max_rate_rel=3.39113e-11
+M=7 p=0.3 beta=0.099 dt=0.0025 cluster n=9 max_survival_abs=1.43194e-05 max_rate_rel=6.11621e-05
+M=7 p=0.3 beta=0.099 dt=0.0025 full=4/4 tested=25000 changed_histories=0 changed_measurements=0
+Test Summary:                           | Pass  Total     Time
+Projection and base-32 jump propagation |   40     40  1m39.0s
