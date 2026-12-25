@@ -1,0 +1,7 @@
+# Per bin width, sharing one trajectory stream per setting.
+max_hours = 4.0
+relative_se = 0.10
+influence = 0.10
+second = 20
+pairs = 20
+triples = 10

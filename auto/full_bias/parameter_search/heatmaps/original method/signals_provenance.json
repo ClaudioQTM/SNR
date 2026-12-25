@@ -1,0 +1,13 @@
+{
+  "definition": "Signed finite-bin QRT signal S = ideal - gaussian, integrated at 801 points. B.S.R. divides by abs(S).",
+  "method": "Archived full master equation, independent of trajectory timestep and detector dead time.",
+  "source_sha256": {
+    "heatmaps/simplified method/signals.csv": "5b860590d11da7ef2c28f0e378f333612d0d3a562775528e3221e6bf602be516",
+    "heatmaps/simplified method/signal_checks.csv": "112dfcf866f308bc3932de83177275b8fb61f279ab470977a97ed501c0e5b4c0"
+  },
+  "signals_sha256": "e320406cd606a6893e5ba1e6e6f1a4a0c821f327839a4e033db4122be83f4398",
+  "cells": 600,
+  "max_relative_change_401_801": 0.0001824051675765328,
+  "archived_gauss_legendre_checks": 9,
+  "max_relative_difference_801_GL16": 6.081251865674986e-05
+}

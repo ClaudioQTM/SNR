@@ -1,0 +1,10 @@
+# Per bin width, sharing one trajectory stream per setting.
+max_hours = 4.0
+relative_se = 0.10
+influence = 0.10
+
+# The checkpointed Julia sampler reads these three keys. Zero disables each
+# minimum, including when no losses have been observed.
+second = 0
+pairs = 0
+triples = 0
